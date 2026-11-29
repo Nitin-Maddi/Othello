@@ -636,7 +636,7 @@ class Strategy():
 
     def game_over(self, board, player):
         """Return true if player and opponent have no valid moves"""
-        newplayer = next_player(board,player)
+        newplayer = self.next_player(board,player)
         if newplayer == None:
             return True
         return False
@@ -689,7 +689,7 @@ class Strategy():
             node.score = self.heuristic(board, player)
             return node
         posmoves = self.get_valid_moves(board, player)
-        it = []
+        filtered_moves = []
         for move in posmoves:
             if move in x_to_corner:
                 if disc > 35:
@@ -703,6 +703,9 @@ class Strategy():
             if move in c_to_ab:
                 if disc < 28 and board[c_to_ab[move][0]] == EMPTY and board[c_to_ab[move][1]] == EMPTY and board[c_to_ab[move][2]] != OPPONENT[player]:
                     continue
+            filtered_moves.append(move)
+        it = []
+        for move in (filtered_moves or posmoves):
             next_board = self.make_move(board,player,move)
             next_player = self.next_player(next_board,player)
             if next_player is None:
@@ -710,7 +713,6 @@ class Strategy():
             else:
                 score = self.heuristic(next_board,next_player)
             it.append((score,next_board,next_player,move))
-
         for pair in sorted(it, key=lambda a: a[0], reverse = player == BLACK):
             #curscore = 0
             score = pair[0]
@@ -779,13 +781,16 @@ class Strategy():
                     continue
                 elif disc < 25:
                     continue
+                else:
+                    mit[move] = 1
             elif move in c_to_ab:
                 if disc < 28 and board[c_to_ab[move][0]] == EMPTY and board[c_to_ab[move][1]] == EMPTY and board[c_to_ab[move][2]] != OPPONENT[player]:
                     continue
                 mit[move] = 1
             else:
                 mit[move] = 1
-        posmoves = mit.keys()
+        if mit:
+            posmoves = mit.keys()
         it = list(posmoves & searched_move) + list(posmoves - searched_move)
         for move in it:
             next_board = self.make_move(board, player, move)
